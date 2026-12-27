@@ -5,6 +5,8 @@ import {
   STORAGE_KEY,
   START_BALANCE,
   totalBetFor,
+  winTierFor,
+  type WinTier,
 } from './constants';
 import {
   createCryptoRng,
@@ -22,6 +24,13 @@ const SPIN_MS = 1200;
 const RESULT_MS = 1200;
 const BONUS_RESULT_MS = 1900;
 const FREE_SPIN_GAP_MS = 600;
+
+const WIN_SOUNDS: Record<WinTier, SoundName> = {
+  win: 'win',
+  big: 'bigWin',
+  mega: 'megaWin',
+  legendary: 'legendaryWin',
+};
 
 const IDLE_GRID: Grid = [
   ['skull', 'candle', 'raven'],
@@ -173,6 +182,7 @@ export function useSlots() {
 
     if (!isFree && balanceRef.current < cost) {
       setMessage('Недостаточно фишек');
+      sound('noFunds');
       return;
     }
 
@@ -210,11 +220,19 @@ export function useSlots() {
     const featureAfter = spinOutcome.featureAfter;
     setFeatureSync(featureAfter);
     setPhaseSync('win');
-    sound('stop');
+    sound('reelStops');
 
     const gridHasWild = spinOutcome.grid.some((column) => column.includes('wild'));
     const referenceBet = totalBetFor(lineBet);
     const winRatio = spinOutcome.totalWin / referenceBet;
+    const winSound = WIN_SOUNDS[winTierFor(winRatio)];
+    const featureEnded =
+      featureBefore !== null && featureAfter === null && spinOutcome.freeSpinsAwarded === 0;
+    const newStickyWild =
+      spinOutcome.isFreeSpin &&
+      featureBefore !== null &&
+      featureAfter !== null &&
+      featureAfter.stickyWilds.length > featureBefore.stickyWilds.length;
 
     if (spinOutcome.freeSpinsAwarded > 0) {
       setMessage(
@@ -222,17 +240,16 @@ export function useSlots() {
           ? `Ретриггер! +${spinOutcome.freeSpinsAwarded} фриспинов`
           : `Книга мёртвых! ${spinOutcome.freeSpinsAwarded} фриспинов`,
       );
-      sound('freeSpins');
+      sound(isFree ? 'retrigger' : 'freeSpins');
+    } else if (featureEnded) {
+      setMessage('Фриспины завершены');
+      sound(spinOutcome.totalWin > 0 ? winSound : 'featureEnd');
     } else if (spinOutcome.evaluation.scatterCount >= 2) {
       sound('scatter');
     } else if (spinOutcome.totalWin > 0) {
-      sound(winRatio >= 20 ? 'bigWin' : 'win');
+      sound(winSound);
     } else if (spinOutcome.isFreeSpin && gridHasWild) {
-      sound('curse');
-    }
-
-    if (featureBefore !== null && featureAfter === null && spinOutcome.freeSpinsAwarded === 0) {
-      setMessage('Фриспины завершены');
+      sound(newStickyWild ? 'stickyWild' : 'curse');
     }
 
     const isBonusMoment =
@@ -287,6 +304,7 @@ export function useSlots() {
       }
       if (totalBetFor(BET_LEVELS[nextIndex]) > balanceRef.current) {
         setMessage('Недостаточно фишек для такой ставки');
+        sound('noFunds');
         return;
       }
       betIndexRef.current = nextIndex;

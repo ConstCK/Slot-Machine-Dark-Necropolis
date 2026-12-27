@@ -292,6 +292,35 @@ button:focus-visible {
   animation: big-glow 1s ease-in-out infinite alternate;
 }
 
+.banner__win--mega .banner__win-label {
+  color: #ffd76a;
+  text-shadow: 0 0 10px rgba(242, 193, 78, 0.6);
+}
+
+.banner__win--mega .banner__win-value {
+  font-size: clamp(30px, 5vw, 46px);
+  color: #ffe9a8;
+  text-shadow:
+    0 0 14px rgba(255, 215, 106, 0.95),
+    0 0 38px rgba(255, 159, 77, 0.75);
+  animation: big-glow 0.8s ease-in-out infinite alternate;
+}
+
+.banner__win--legendary .banner__win-label {
+  color: #f3e8ff;
+  text-shadow: 0 0 10px rgba(180, 144, 255, 0.8);
+}
+
+.banner__win--legendary .banner__win-value {
+  font-size: clamp(30px, 5vw, 46px);
+  color: #ffffff;
+  text-shadow:
+    0 0 16px rgba(255, 255, 255, 0.95),
+    0 0 36px rgba(242, 193, 78, 0.95),
+    0 0 60px rgba(180, 144, 255, 0.85);
+  animation: big-glow 0.6s ease-in-out infinite alternate;
+}
+
 /* ── Сцена: барабаны и панели выплат ───────────────────── */
 
 .stage {

@@ -137,3 +137,23 @@ export const STORAGE_KEY = 'dark-necropolis:v1';
 export function totalBetFor(lineBet: number): number {
   return lineBet * LINES_COUNT;
 }
+
+/** Ступени выигрыша по отношению выигрыша к общей ставке. */
+export type WinTier = 'win' | 'big' | 'mega' | 'legendary';
+
+export const BIG_WIN_MULTIPLIER = 20;
+export const MEGA_WIN_MULTIPLIER = 50;
+export const LEGENDARY_WIN_MULTIPLIER = 150;
+
+export function winTierFor(ratio: number): WinTier {
+  if (ratio >= LEGENDARY_WIN_MULTIPLIER) {
+    return 'legendary';
+  }
+  if (ratio >= MEGA_WIN_MULTIPLIER) {
+    return 'mega';
+  }
+  if (ratio >= BIG_WIN_MULTIPLIER) {
+    return 'big';
+  }
+  return 'win';
+}

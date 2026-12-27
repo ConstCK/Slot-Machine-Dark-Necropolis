@@ -1,7 +1,14 @@
 import type { ReactElement } from 'react';
-import { totalBetFor } from '../game/constants';
+import { totalBetFor, winTierFor, type WinTier } from '../game/constants';
 import type { FeatureState, SpinOutcome } from '../game/engine';
 import type { Phase } from '../game/useSlots';
+
+const WIN_LABELS: Record<WinTier, string> = {
+  win: 'Выигрыш',
+  big: 'Крупный выигрыш',
+  mega: 'Мега-выигрыш',
+  legendary: 'Легендарный выигрыш',
+};
 
 interface BannerProps {
   readonly message: string | null;
@@ -19,7 +26,7 @@ export default function Banner({
   feature,
 }: BannerProps): ReactElement {
   const referenceBet = outcome === null ? 0 : totalBetFor(outcome.lineBet);
-  const bigWin = outcome !== null && referenceBet > 0 && lastWin / referenceBet >= 20;
+  const winTier: WinTier = referenceBet > 0 ? winTierFor(lastWin / referenceBet) : 'win';
   const showHint = feature === null && message === null;
 
   return (
@@ -49,8 +56,8 @@ export default function Banner({
       </div>
       <div className="banner__right">
         {lastWin > 0 && (
-          <div className={`banner__win ${bigWin ? 'banner__win--big' : ''}`}>
-            <span className="banner__win-label">{bigWin ? 'Крупный выигрыш' : 'Выигрыш'}</span>
+          <div className={`banner__win banner__win--${winTier}`}>
+            <span className="banner__win-label">{WIN_LABELS[winTier]}</span>
             <span className="banner__win-value">+{lastWin}</span>
           </div>
         )}
