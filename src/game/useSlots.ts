@@ -18,10 +18,10 @@ import { playSound, type SoundName } from './sfx';
 
 export type Phase = 'idle' | 'spinning' | 'win';
 
-const SPIN_MS = 850;
-const RESULT_MS = 900;
-const BONUS_RESULT_MS = 1600;
-const FREE_SPIN_GAP_MS = 520;
+const SPIN_MS = 1200;
+const RESULT_MS = 1200;
+const BONUS_RESULT_MS = 1900;
+const FREE_SPIN_GAP_MS = 600;
 
 const IDLE_GRID: Grid = [
   ['skull', 'candle', 'raven'],
